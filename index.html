@@ -9,7 +9,7 @@
 <body>
 <header><div class="wrap bar">
  <a href="#check" class="brand" aria-label="证伪者首页"><svg viewBox="0 0 48 48" width="37" height="37" fill="currentColor" aria-hidden="true"><defs><path id="blade" d="M21 1.6A22.6 22.6 0 0 0 5.5 11L31 11L25 1.6Z"/></defs><g transform="translate(0 0)"><use href="#blade"/><use href="#blade" transform="rotate(60 24 24)"/><use href="#blade" transform="rotate(120 24 24)"/><use href="#blade" transform="rotate(180 24 24)"/><use href="#blade" transform="rotate(240 24 24)"/><use href="#blade" transform="rotate(300 24 24)"/></g></svg>证伪者</a>
- <nav><a href="#check" id="home">观点核验</a><a href="#saved" id="rec">核验记录</a><button id="about"><i data-i="book"></i>数据说明</button></nav>
+ <nav><a href="#check" id="home">观点核验</a><a href="#replay" id="replayNav">历史回放</a><a href="#quality" id="qualityNav">评测中心</a><a href="#saved" id="rec">核验记录</a><button id="about"><i data-i="book"></i>数据说明</button></nav><button id="theme" aria-label="切换深浅色" title="切换深浅色">☾</button>
 </div></header>
 <main class="wrap">
 <section id="check">
@@ -24,10 +24,11 @@
 <div id="output" aria-live="polite"></div>
 </section>
 <section id="history" hidden></section>
+<section id="extended" hidden></section>
 <footer><span>历史财报核验 · 仅供研究，不构成投资建议</span><button class="quiet" id="methods">核验方法与边界</button></footer>
 </main>
 <dialog id="drawer" aria-labelledby="modalTitle"><div class="dhead"><h2 id="modalTitle"></h2><button id="close" aria-label="关闭"><i data-i="close"></i></button></div><div id="content"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <noscript>请开启 JavaScript 以运行本地核验。</noscript>
-<script src="reports.js"></script><script src="engine.js"></script><script src="app.js"></script>
+<script src="reports.js"></script><script src="engine.js"></script><script src="checks.js"></script><script src="v2.js"></script><script src="app.js"></script>
 </body></html>
