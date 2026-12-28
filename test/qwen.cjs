@@ -9,7 +9,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
  const result=await p.evaluate(()=>new Promise((resolve,reject)=>{
    const w=new Worker('./qwen.js',{type:'module'});
    w.onerror=()=>reject(Error('worker unavailable'));
-   w.onmessage=e=>{if(e.data.error)reject(Error(e.data.error));if(e.data.labels)resolve(e.data.labels);if(e.data.step)console.log('inference',e.data.step)};
+   w.onmessage=e=>{if(e.data.error)reject(Error(e.data.error));if(e.data.labels)resolve(e.data.labels);if(e.data.debug)console.log('raw',JSON.stringify(e.data.debug));if(e.data.step)console.log('inference',e.data.step)};
    w.postMessage(['公司赚的钱更多了','这意味着主营业务已经复苏','经营现金流也在增长','扣非净利润增加','未来的增长有保障','销售收入下滑','生意越做越大','这一年多挣了不少']);
    setTimeout(()=>reject(Error('model timeout')),240000)
  }));
