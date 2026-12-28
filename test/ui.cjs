@@ -32,11 +32,17 @@ const url=online?'https://singularityepoch.github.io/countercheck/':require('nod
    await at('#home').click();await act('sample2');assert.match(await text('.headline'),/证据不足/);await act('next');assert.match(await text('.headline'),/8.39/);
    await at('#idea').fill('请告诉我应该买入吗');await at('#submit').click();assert.match(await text('#output'),/不提供交易/);assert.equal(await at('.report').count(),0);
    await act('sample3');assert.match(await text('.headline'),/数据支持/);
-   await at('#mode').click();await act('llm');await at('#submit').click();await at('[data-do="retry"]').waitFor();
-   assert.match(await text('#output'),/不可用/);await act('retry');assert.match(await text('.headline'),/数据支持/);
    await at('#about').click();assert.equal(await at('#content a').count(),8);
    await at('#close').click();assert.deepEqual(errors,[]);
-   console.log('PASS',width,'px','trace, audit, two thresholds, save, replay, revision, feedback, persistence, delete, change year, risk, unavailable model, data links. No errors or warnings.');
+   console.log('PASS',width,'px','trace, audit, two thresholds, save, replay, revision, feedback, persistence, delete, change year, risk, data links. No errors or warnings.');
+   // Exercise missing-model recovery deterministically, independent of local Chrome's AI setup.
+   // Only this second page load simulates a missing browser API. Real static assets are still used.
+   await page.addInitScript(()=>Object.defineProperty(globalThis,'LanguageModel',{value:undefined,configurable:true}));
+   await page.reload();await act('sample3');
+   await at('#mode').click();await act('llm');await at('#submit').click();await at('[data-do="retry"]').waitFor();
+   assert.match(await text('#output'),/不可用/);assert.equal(await at('.report').count(),0);
+   await act('retry');assert.match(await text('.headline'),/数据支持/);assert.deepEqual(errors,[]);
+   console.log('PASS',width,'px','simulated missing browser model, stale conclusion cleared, explicit retry. No errors or warnings.');
    await page.close();
   }
  }finally{await browser.close()}

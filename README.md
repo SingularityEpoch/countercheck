@@ -1,6 +1,6 @@
 # 证伪者 · 投资观点核验
 
-[在线体验](https://singularityepoch.github.io/countercheck/) · [数据来源](docs/数据来源.md) · [验证与测试](docs/验证与测试.md) · [AI 使用记录](docs/AI使用与验证记录.md)
+[在线体验](https://singularityepoch.github.io/countercheck/) · [数据来源](docs/数据来源.md) · [验证与测试](docs/验证与测试.md) · [AI 使用记录](docs/AI使用与验证记录.md) · [最近的自动检查](https://github.com/SingularityEpoch/countercheck/actions/workflows/verify.yml)
 
 网页使用本地分析，默认无需密钥。仓库的 `main` 分支存放源代码和测试，`gh-pages` 分支只发布 `dist` 中的静态文件。
 
