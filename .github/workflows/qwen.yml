@@ -1,0 +1,24 @@
+name: Browser LLM smoke test
+on:
+  push:
+    branches: [v2-preview]
+    paths: ['dist/qwen.js','test/qwen.cjs','.github/workflows/qwen.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Run an open Qwen model against synthetic statements inside Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --no-audit --no-fund --ignore-scripts --no-save playwright@1.57.0
+          export PLAYWRIGHT_PATH="$RUNNER_TEMP/qa/node_modules/playwright"
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          python3 -m http.server 4860 --bind 127.0.0.1 --directory dist &
+          sleep 1
+          node test/qwen.cjs
