@@ -24,7 +24,26 @@
 1. 默认本地模式用短语检索和规则，不上传输入，不依赖商业模型。语料见 dist/engine.js 的 corpus，检索结果和映射路径可在“查看核验过程”检查。
 2. 可选 LLM 增强模式将短句映射到固定标签，提示内容见 server.cjs 的 instruction 和 dist/app.js 的 classify。示意输入为“赚的钱更多了”“主营业务已经复苏”，预期依次为 profit、recovery。数量、取值和显式财务字段必须通过校验。错误的合法标签仍可能造成误识别。
 3. 财务字段和 URL 由本地报告索引决定。模型无法传入金额、结论、脚本或外部链接。证据不足时不作肯定推断。
-4. 自动化工具包含 Node.js 原生测试、Playwright + Chromium 和 FFmpeg。使用可控输入模拟模型异常，未完成真实大模型成功调用、扶摇或 iFinD 联调。测试结果不能替代候选人的人工验收。
+4. 自动化工具包含 Node.js 原生测试、Playwright + Chromium 和 FFmpeg。使用可控输入模拟模型异常，真实运行过 Qwen 端侧模型和 BGE 语义检索。未使用付费云端模型密钥，也未完成扶摇或 iFinD 联调。测试结果不能替代候选人的人工验收。
+
+## V2 的实测迭代
+
+本轮由 AI 编程助手完成代码改动、检查脚本、公开资料核对和录屏。用户确定公开范围与推进要求。以下记录均来自合成短句和自动检查，未计为候选人手工验收。模型主机、提示、示例词表、标签解析和异常处理见 dist/qwen.js、dist/bge.js、dist/v2.js。
+
+| 实验 | 8 句标签命中 | 处理 |
+| --- | --- | --- |
+| [Qwen q4 数字分类](https://github.com/SingularityEpoch/countercheck/actions/runs/52299659578) | 2 | 首句把赚钱错分为扣非。保留此版作为可选实验，禁用模型写入数字 |
+| [q4 中文示例](https://github.com/SingularityEpoch/countercheck/actions/runs/52300282447) | 0 | 标签均落入其他，未投入默认路径 |
+| [q4 前缀](https://github.com/SingularityEpoch/countercheck/actions/runs/52300730988) | 0 | 字母选项不能稳定提升分类 |
+| [q8 前缀](https://github.com/SingularityEpoch/countercheck/actions/runs/52301041956) | 2 | 仍会给出选项外的字母 |
+| [q8 短指令](https://github.com/SingularityEpoch/countercheck/actions/runs/52301297403) | 1 | 存在多余解释和错标 |
+| [BGE q8 与 Qwen q8 中文示例](https://github.com/SingularityEpoch/countercheck/actions/runs/52301606443) | 7 和 0 | 端侧优先提供 BGE。销售收入下滑被 BGE 归为其他，明确字段由口径规则处理 |
+
+同一组调试样本反复使用，不能解释为独立准确率。真实日志也曾显示浏览器缓存写入失败，故不承诺只下载一次。BGE 用归一化 CLS 向量按内积匹配，首选得分至少 0.55 且领先另一类别至少 0.025 才保留。阈值是工程初值，尚未经用户数据校准。默认样例和评测中心仅复用可核对的历史分类结果，首次样例三条标签可在[运行日志](https://github.com/SingularityEpoch/countercheck/actions/runs/52302001020)复查。即使回放，财务工具仍会按所选公司和年度重新计算。
+
+新增拦截未收录公司、区分被质疑的推论、对齐两项增速。浏览器测试发现“下降至少”被“降至”误匹配，修改为排除“至少”和“至多”，并加入相邻口径对照。重述、未识别简称与复杂嵌套否定仍需人工复核。
+
+[端到端预发布验证](https://github.com/SingularityEpoch/countercheck/actions/runs/52302389181) 使用真实浏览器和模型下载。BGE 处理“这一年多挣了不少”，确认后复算归母净利润。Qwen 处理“经营现金流也在增长”，该句由明确口径约束，检验模型输出和原值计算能否分开。流程通过仅证明指定输入能走完对应路径。
 
 ## 进一步验证
 

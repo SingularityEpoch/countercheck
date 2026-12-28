@@ -60,3 +60,27 @@ test('服务端模型协议，模拟有效响应、断网、限流、错标签�
  for(let f of [async()=>{throw Error('offline')},async()=>({ok:false,status:429}),call('bad'),call('{"labels":["buy"]}'),call('{"labels":[]}')])await assert.rejects(classify(q,f));
  await assert.rejects(classify(['手机号13800000000'],call('{"labels":["other"]}')));
 });
+test('对不同机构、质疑推论和未明确的否定保持谨慎',()=>{
+ for(const t of ['中国银行归母净利润增长','宁波银行净利润增长','海天味业营收增长','600000营收增长'])assert.throws(()=>review(t));
+ const q=review('净利润增长不代表现金流也增长');
+ assert.deepEqual(q.rows.map(a=>a.v),['yes','maybe']);assert.equal(q.rows[1].tag,'skeptic');
+ assert.equal(review('我不认为净利润增长了').level,'maybe');
+ assert.equal(review('净利润没有增长10%').level,'maybe');
+ assert.equal(review('营收没有下滑').level,'no');
+});
+test('双字段和前一句参照，下降阈值和缺少参照项',()=>{
+ const r=review('归母净利润增长超过10%，但扣非净利润没跟上');
+ assert.deepEqual(r.rows.map(a=>a.v),['yes','yes']);assert.match(r.rows[1].detail,/1.72/);
+ assert.equal(review('扣非净利润没跟上').level,'maybe');
+ assert.equal(review('营业收入下降至少10%').level,'no');
+ assert.equal(review('营业收入下降至10%').level,'maybe');
+ assert.equal(review('经营现金流下降至少10%').level,'yes');
+ assert.equal(review('营业收入增速高于归母净利润').level,'no');
+});
+test('跨报告基期复算，模型分类冲突和完整回归表',()=>{
+ const a=E.facts(db,'000651',2024),b=E.facts(db,'000651',2025);
+ assert.equal(((b.metrics[3].value/a.metrics[3].prev-1)*100).toFixed(2),'-17.76');
+ assert.equal(review('赚的钱更多了','000651',2024,db,['cash']).level,'maybe');
+ const cases=require('../dist/checks.js')(E,db);
+ assert.equal(cases.length,134);assert.deepEqual(cases.filter(x=>!x.ok),[]);
+});

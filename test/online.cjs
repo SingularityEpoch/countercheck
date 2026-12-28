@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const base='https://singularityepoch.github.io/countercheck/';
-const files=['index.html','app.js','engine.js','reports.js','style.css'];
+const files=['index.html','app.js','engine.js','reports.js','style.css','checks.js','qwen.js','bge.js','v2.js'];
 async function check(file){
   const u=new URL(file==='index.html'?'':file,base);
   const r=await fetch(u,{redirect:'error',signal:AbortSignal.timeout(15000)});

@@ -1,0 +1,152 @@
+{
+  "scope": "24 条自建短句，只比较语义类别。local 为 E.plan(sentence)[0].tag，bge 为浏览器中 BGE 的原始结果，不经过财报判断。",
+  "run": "https://github.com/SingularityEpoch/countercheck/actions/runs/52302001020",
+  "local": 13,
+  "bge": 16,
+  "rows": [
+    {
+      "sentence": "今年公司少赚了一些",
+      "expected": "profit",
+      "local": "other",
+      "bge": "profit"
+    },
+    {
+      "sentence": "最终落袋的盈利提高了",
+      "expected": "profit",
+      "local": "profit",
+      "bge": "cause"
+    },
+    {
+      "sentence": "股东应占溢利下降",
+      "expected": "profit",
+      "local": "profit",
+      "bge": "other"
+    },
+    {
+      "sentence": "把特殊收益扣掉后公司净利上升",
+      "expected": "adjusted",
+      "local": "profit",
+      "bge": "adjusted"
+    },
+    {
+      "sentence": "扣除偶发损益后盈利走低",
+      "expected": "adjusted",
+      "local": "profit",
+      "bge": "adjusted"
+    },
+    {
+      "sentence": "剔除一次性项目后赚得更少",
+      "expected": "adjusted",
+      "local": "adjusted",
+      "bge": "adjusted"
+    },
+    {
+      "sentence": "全年卖东西的收入更多了",
+      "expected": "sales",
+      "local": "other",
+      "bge": "sales"
+    },
+    {
+      "sentence": "营业规模有所收缩",
+      "expected": "sales",
+      "local": "other",
+      "bge": "sales"
+    },
+    {
+      "sentence": "销售额正在下降",
+      "expected": "sales",
+      "local": "sales",
+      "bge": "other"
+    },
+    {
+      "sentence": "日常经营带来的现金少了",
+      "expected": "cash",
+      "local": "cause",
+      "bge": "other"
+    },
+    {
+      "sentence": "经营活动净现金流入上升",
+      "expected": "cash",
+      "local": "other",
+      "bge": "cash"
+    },
+    {
+      "sentence": "公司经营净流量下滑",
+      "expected": "cash",
+      "local": "cash",
+      "bge": "cash"
+    },
+    {
+      "sentence": "核心生意已经走出低谷",
+      "expected": "recovery",
+      "local": "recovery",
+      "bge": "other"
+    },
+    {
+      "sentence": "主营板块出现回暖迹象",
+      "expected": "recovery",
+      "local": "other",
+      "bge": "recovery"
+    },
+    {
+      "sentence": "经营基本面在变好",
+      "expected": "recovery",
+      "local": "recovery",
+      "bge": "recovery"
+    },
+    {
+      "sentence": "这样的势头还能保持吗",
+      "expected": "durable",
+      "local": "durable",
+      "bge": "durable"
+    },
+    {
+      "sentence": "往后的盈利也能不断上升",
+      "expected": "durable",
+      "local": "profit",
+      "bge": "other"
+    },
+    {
+      "sentence": "未来几年能继续扩张",
+      "expected": "durable",
+      "local": "durable",
+      "bge": "durable"
+    },
+    {
+      "sentence": "主要得益于降价促销",
+      "expected": "cause",
+      "local": "other",
+      "bge": "cause"
+    },
+    {
+      "sentence": "回暖是因为成本压力缓解",
+      "expected": "cause",
+      "local": "other",
+      "bge": "cause"
+    },
+    {
+      "sentence": "订单增加拉动业绩",
+      "expected": "cause",
+      "local": "cause",
+      "bge": "other"
+    },
+    {
+      "sentence": "公司更换了董事长",
+      "expected": "other",
+      "local": "other",
+      "bge": "profit"
+    },
+    {
+      "sentence": "股本结构改变了",
+      "expected": "other",
+      "local": "other",
+      "bge": "other"
+    },
+    {
+      "sentence": "研发费用率再创新高",
+      "expected": "other",
+      "local": "other",
+      "bge": "other"
+    }
+  ]
+}

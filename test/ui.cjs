@@ -35,6 +35,25 @@ const url=online?'https://singularityepoch.github.io/countercheck/':require('nod
    await at('#about').click();assert.equal(await at('#content a').count(),8);
    await at('#close').click();assert.deepEqual(errors,[]);
    console.log('PASS',width,'px','trace, audit, two thresholds, save, replay, revision, feedback, persistence, delete, change year, risk, data links. No errors or warnings.');
+   const v=action=>at('[data-v="'+action+'"]').click();
+   const enter=async s=>{await at('#idea').fill(s);await at('#submit').click()};
+   const fit=async()=>assert.equal(await at('body').evaluate(n=>n.scrollWidth<=innerWidth),true);
+   await act('sample0');await enter('宁波银行净利润增长');assert.equal(await at('.report').count(),0);assert.match(await text('#output'),/公司/);
+   await enter('业绩改善');assert.equal(await at('.claim').count(),0);await v('choose1');assert.match(await text('.headline'),/数据支持/);
+   await enter('营收大幅下降');await v('choose1');assert.match(await text('.headline'),/矛盾/);
+   await enter('经营现金流没跟上利润增速');assert.match(await text('.claim'),/58.84/);
+   await act('sample0');await v('sides');assert.equal(await at('.side').count(),2);await v('time');
+   await at('#threshold').waitFor();assert.doesNotMatch(await text('#extended'),/57.93|463.83/);
+   await at('#threshold').fill('1001');await v('lock');assert.match(await text('#ruleError'),/阈值/);
+   await at('#threshold').fill('0');await v('lock');assert.ok(await at('#threshold').isDisabled());
+   assert.doesNotMatch(await text('#extended'),/57.93|463.83/);
+   await v('reveal');assert.match(await text('.result'),/1 \/ 3/);assert.match(await text('.basebox'),/-17.76%/);await fit();
+   await v('baseline');assert.equal(await at('#content a').count(),2);await at('#close').click();
+   await v('reviseTime');assert.equal(await at('.claim').count(),3);assert.equal(await at('#period').inputValue(),'2025');
+   await at('#qualityNav').click();await v('rerun');assert.match(await text('#score'),/134 \/ 134/);await fit();
+   await v('try7');await at('[data-v="choose0"]').waitFor();assert.match(await text('#output'),/归母净利润/);await v('choose0');assert.match(await text('.headline'),/数据支持/);
+   await at('#theme').click();assert.ok(await at('html.dark').count());await at('#theme').click();await at('#home').click();
+   assert.deepEqual(errors,[]);console.log('PASS',width,'px','clarification, wrong issuer, comparison, replay lock, baseline, 134 probes and theme.');
    // Exercise missing-model recovery deterministically, independent of local Chrome's AI setup.
    // Only this second page load simulates a missing browser API. Real static assets are still used.
    await page.addInitScript(()=>Object.defineProperty(globalThis,'LanguageModel',{value:undefined,configurable:true}));
