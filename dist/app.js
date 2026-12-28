@@ -53,10 +53,10 @@ function methods(){
 }
 const staticOnly=location.protocol==='file:'||location.hostname.endsWith('.github.io');
 function modes(){
- const scope=staticOnly?'当前静态版仅能使用已就绪、支持中文的浏览器内置模型，不连接云端模型。若浏览器不支持，请使用本地分析。':'优先使用支持中文的浏览器内置模型。若未就绪，已配置的自建服务将接收去掉所选公司名称和代码的短句。请勿输入个人资料。';
- show('分析模式','<h3>本地分析</h3><p>无需密钥。用中文字符片段与语义样本匹配，结合规则拆分和核算。不会调用在线大模型。</p>'+btn('local','使用本地分析',mode==='local'?'primary':'')+'<h3>大模型增强</h3><p>'+scope+'</p><p>模型只分配语义标签，不能改写任何财报数字。服务不可用时会明确提示，需手动切回本地分析。</p>'+btn('llm','使用大模型增强',mode==='llm'?'primary':''));
+ const scope=staticOnly?'此项需浏览器内置模型已就绪并支持中文。也可以使用上方独立的 Qwen 选项。':'优先使用支持中文的浏览器内置模型。若未就绪，已配置的自建服务将接收去掉所选公司名称和代码的短句。请勿输入个人资料。';
+ show('分析模式','<h3>本地分析</h3><p>无需密钥。用中文字符片段与语义样本匹配，结合规则拆分和核算。不会调用在线大模型。命中少量公开试句时可复用经核对的模型标签，会明确标注离线回放。</p>'+btn('local','使用本地分析',mode==='local'?'primary':'')+qwenOptions()+'<h3>浏览器内置模型 / 自建服务</h3><p>'+scope+'</p><p>模型只分配语义标签，不能改写任何财报数字。服务不可用时会明确提示，需手动切回本地分析。</p>'+btn('llm','使用大模型增强',mode==='llm'?'primary':''));
 }
-function selectMode(m){mode=m;$('modeName').textContent=m==='llm'?'大模型增强':'本地分析';closeModal();invalidate()}
+function selectMode(m){mode=m;$('modeName').textContent=m==='bge'?'BGE 语义检索':m==='qwen'?'Qwen 端侧模型':m==='llm'?'大模型增强':'本地分析';closeModal();invalidate()}
 async function classify({code,text}){
  const chunks=E.split(text.replaceAll(reports[code].name,'').replaceAll(reports[code].alias,'').replaceAll(code,''));
  if(!chunks.length||chunks.length>8)throw Error('请保留 1 至 8 条判断。');
@@ -101,7 +101,7 @@ function render(){
    s+=btn('claim'+i,'<span class="mark '+a.v+'">'+icon(a.v)+'</span><span><strong>'+esc(a.title)+'</strong><small>「'+esc(a.s)+'」</small></span><span class="value"><b class="'+a.v+'">'+E.status[a.v]+'</b>'+esc(a.detail)+'</span>','claim');
  });
  s+='</div><div class="ask"><h3>反方追问</h3><p>'+r.insight+r.question+'</p><div class="reveal">'+btn('audit','查看核验过程','quiet')+btn('lab','设定反证条件','quiet')+btn('rewrite',r.rewrite?'用已核实的事实改写':'修改原观点','quiet')+'</div>'+(r.ruleText?'<div class="hint">'+esc(r.ruleText)+'</div>':'')+'</div></article>';
- $('output').innerHTML=title+compare+'<div class="report">'+s+chart(f)+'</div><div class="footnote panel"><span>'+r.via+' · '+rows.length+' 条判断　拆分是否准确？</span>'+btn('good','准确')+btn('feedback','纠正判断')+btn('next','切换至 '+(f.y===2024?2025:2024)+' 年复核')+'</div>';
+ $('output').innerHTML=title+compare+reportRibbon(r)+'<div class="report">'+s+chart(f)+'</div><div class="footnote panel"><span>'+r.via+' · '+rows.length+' 条判断　拆分是否准确？</span>'+btn('good','准确')+btn('feedback','纠正判断')+btn('next','切换至 '+(f.y===2024?2025:2024)+' 年复核')+'</div>'+debate(r);
 }
 function experiment(){
  const r=current;
@@ -122,37 +122,39 @@ function experiment(){
 }
 function audit(){
  const {f,rows,via}=current;
- show('本次核验过程','<div class="hint">'+via+' · '+f.name+'（'+f.code+'） · '+f.y+' 年报</div>'+rows.map(a=>'<div class="audit">「'+esc(a.s)+'」<br><b>'+a.method+(a.word?'匹配「'+esc(a.word)+'」':'')+'</b>　'+esc(a.title)+'<br>取证字段　'+(a.refs.map(i=>E.names[i]).join('、')||'无可用字段')+'<br>'+E.status[a.v]+' · '+esc(a.detail)+'</div>').join('')+'<p>已复算 4 个字段，与报告披露的同比一致。反方追问是检查建议，不能单独作为结论。</p>'+btn('all','核对全部字段'));
+ show('本次核验过程','<div class="hint">'+via+' · '+f.name+'（'+f.code+'） · '+f.y+' 年报</div>'+modelAudit(current)+rows.map(a=>'<div class="audit">「'+esc(a.s)+'」<br><b>'+(a.method==='大模型'?'语义标签':a.method)+(a.word?'匹配「'+esc(a.word)+'」':'')+'</b>　'+esc(a.title)+'<br>取证字段　'+(a.refs.map(i=>E.names[i]).join('、')||'无可用字段')+'<br>'+E.status[a.v]+' · '+esc(a.detail)+'</div>').join('')+'<p>先核对短语检索和模型提议，再按原句进行口径检查。已复算 4 个字段，与报告披露的同比一致。反方追问是检查建议，不能单独作为结论。</p>'+btn('all','核对全部字段'));
 }
 function read(){return {code:$('company').value,y:+$('period').value,text:$('idea').value.trim()}}
 function fill({code,y,text}){$('company').value=code;$('period').value=y;$('idea').value=text}
 function invalidate(){
- generation++;$('submit').disabled=false;$('submit').querySelector('span').textContent='核验观点';
+ cancelModel();generation++;$('submit').disabled=false;$('submit').querySelector('span').textContent='核验观点';
  $('output').innerHTML='<div class="panel empty"><h2>待核验</h2><p>输入已更新。核验后将按当前公司与报告期重新查证。</p></div>';
 }
 async function run(reset=false){
- const input=read(),token=++generation;
+ cancelModel();const input=read(),token=++generation;
  $('submit').disabled=true;$('submit').querySelector('span').textContent='核验中…';
  try{
    E.guard(input.text,input.code,input.y,reports);
-   const ai=mode==='llm'?await classify(input):null;
+   if(clarify(input))return;
+   const ai=(mode==='qwen'||mode==='bge')?await localQwen(input):mode==='llm'?await classify(input):cachedPlan(input);
    if(token!==generation)return;
    if(ai&&!Array.isArray(ai.labels))throw Error('增强模型未返回有效标签，已停止核验。');
    const result=E.review(input,reports,ai?.labels);
+   if(confirmModel(input,result,ai))return;
    prior=!reset&&current&&current.input.code===input.code&&current.input.y===input.y&&current.input.text!==input.text?current:null;
-   current={...result,via:ai?.via||'本地分析',time:new Date().toLocaleString('zh-CN',{hour12:false})};
+   current={...result,labels:ai?.labels,via:ai?.via||'本地分析',time:new Date().toLocaleString('zh-CN',{hour12:false})};
    render();
    if(!reset)toast('核验完成 · '+E.status[current.level]);
  }catch(e){
    if(token!==generation)return;
-   $('output').innerHTML='<section class="empty panel"><h2>本次未生成结论</h2><p>'+esc(e.message)+'</p>'+btn(mode==='llm'?'retry':'edit',mode==='llm'?'切回本地分析并重试':'修改观点','primary')+'</section>';
+   $('output').innerHTML='<section class="empty panel"><h2>本次未生成结论</h2><p>'+esc(e.message)+'</p>'+btn(mode!=='local'?'retry':'edit',mode!=='local'?'切回本地分析并重试':'修改观点','primary')+'</section>';
  }finally{if(token===generation){$('submit').disabled=false;$('submit').querySelector('span').textContent='核验观点'}}
 }
 function preset(i){const [code,y,text]=E.examples[i];fill({code,y,text});current=null;run(true)}
 function fullText(r){
  const f=r.f;
  const extra=r.rule?[r.ruleText,...E.experiment(r,reports,r.rule).series.map(p=>p.f.date+' 披露　'+p.f.url)]:[];
- return ['证伪者 · '+source(f),'观点　'+r.input.text,E.status[r.level]+'　'+r.summary,...r.rows.map(a=>'「'+a.s+'」 '+E.status[a.v]+' · '+a.title+' · '+a.detail),'反方追问　'+r.insight+r.question,...extra,'实际值 / 上期值（'+f.unit+'）',...f.metrics.map(a=>a.field+'　'+precision(f,a.value)+' / '+precision(f,a.prev)+'　同比 '+E.pct(a.display)),'巨潮资讯　'+f.date+' 披露　'+f.url,r.via+' · 历史财报研究，不构成投资建议。'].join('\n')
+ return ['证伪者 · '+source(f),'观点　'+r.input.text,E.status[r.level]+'　'+r.summary,...r.rows.map(a=>'「'+a.s+'」 '+E.status[a.v]+' · '+a.title+' · '+a.detail),'反方追问　'+r.insight+r.question,...evidenceText(f),...extra,'实际值 / 上期值（'+f.unit+'）',...f.metrics.map(a=>a.field+'　'+precision(f,a.value)+' / '+precision(f,a.prev)+'　同比 '+E.pct(a.display)),'巨潮资讯　'+f.date+' 披露　'+f.url,r.via+' · 历史财报研究，不构成投资建议。'].join('\n')
 }
 async function copy(){
  const t=fullText(current);
@@ -173,8 +175,8 @@ function historyView(){
  }).join(''):'<div class="panel empty"><h2>还没有保存的报告</h2><p>核验观点后点击「保存报告」，就能在这里回看证据。</p>'+btn('home','开始核验','primary')+'</div>');
 }
 function route(){
- const rec=location.hash==='#saved';$('check').hidden=rec;$('history').hidden=!rec;
- $('home').classList.toggle('active',!rec);$('rec').classList.toggle('active',rec);if(rec)historyView();window.scrollTo(0,0);
+ const rec=location.hash==='#saved',special=routeExtended();$('check').hidden=rec||special;$('history').hidden=!rec;
+ $('home').classList.toggle('active',!rec&&!special);$('rec').classList.toggle('active',rec);if(rec)historyView();window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
 function edit(){closeModal();$('idea').focus();$('idea').select()}
@@ -194,7 +196,7 @@ function handle(action){
    case 'apply':$('idea').value=$('rev').value;closeModal();return run();
    case 'mode':return modes();
    case 'methods':return methods();
-   case 'llm':case 'local':return selectMode(action);
+   case 'bge':case 'qwen':case 'llm':case 'local':return selectMode(action);
    case 'retry':selectMode('local');return run();
    case 'edit':return edit();
    case 'audit':return audit();
