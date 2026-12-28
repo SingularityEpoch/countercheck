@@ -1,0 +1,79 @@
+{
+  "total": 32,
+  "rules": 20,
+  "hybrid": 28,
+  "diff": [
+    {
+      "text": "销售端的生意规模在扩大",
+      "expected": "sales",
+      "rules": "other",
+      "hybrid": "sales"
+    },
+    {
+      "text": "收入端涨了",
+      "expected": "sales",
+      "rules": "other",
+      "hybrid": "sales"
+    },
+    {
+      "text": "这一年多挣了不少",
+      "expected": "profit",
+      "rules": "other",
+      "hybrid": "other"
+    },
+    {
+      "text": "经常性净利增加",
+      "expected": "adjusted",
+      "rules": "other",
+      "hybrid": "other"
+    },
+    {
+      "text": "做生意的净现金多了",
+      "expected": "cash",
+      "rules": "other",
+      "hybrid": "cash"
+    },
+    {
+      "text": "经营带来的净现金变少了",
+      "expected": "cash",
+      "rules": "other",
+      "hybrid": "cash"
+    },
+    {
+      "text": "业务全面回暖",
+      "expected": "recovery",
+      "rules": "other",
+      "hybrid": "recovery"
+    },
+    {
+      "text": "经营状况有起色",
+      "expected": "recovery",
+      "rules": "other",
+      "hybrid": "recovery"
+    },
+    {
+      "text": "往后增长有保障",
+      "expected": "durable",
+      "rules": "other",
+      "hybrid": "durable"
+    },
+    {
+      "text": "后续增长可期",
+      "expected": "durable",
+      "rules": "other",
+      "hybrid": "other"
+    },
+    {
+      "text": "是产品竞争力增强",
+      "expected": "cause",
+      "rules": "other",
+      "hybrid": "cause"
+    },
+    {
+      "text": "主要是产品涨价",
+      "expected": "cause",
+      "rules": "other",
+      "hybrid": "other"
+    }
+  ]
+}
