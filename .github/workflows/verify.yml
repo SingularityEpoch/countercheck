@@ -1,0 +1,25 @@
+name: Countercheck release checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Test financial calculations, guardrails and model error handling
+        run: node --test test/core.test.cjs
+      - name: Compare public Pages files with the checked-out release without credentials
+        run: node test/online.cjs --wait
+      - name: Run anonymous desktop and mobile journeys against GitHub Pages
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --no-audit --no-fund --ignore-scripts --no-save playwright@1.57.0
+          export PLAYWRIGHT_PATH="$RUNNER_TEMP/qa/node_modules/playwright"
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          node test/ui.cjs --online
