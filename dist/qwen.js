@@ -3,7 +3,9 @@
 let generator;
 const id='onnx-community/Qwen2.5-0.5B-Instruct';
 const tags=['sales','profit','adjusted','cash','recovery','durable','cause','other'];
-const system='以下是一个分类任务。只返回一个最相关的词语：营业收入、净利润、扣非净利润、现金流、主业复苏、未来、原因、其他。';
+const system='请将用户提供的财报短句分类。只回答最贴切的一种类别名称，不解释。可选类别：营收、净利润、扣非净利润、现金流、主业复苏、未来预期、原因、其他。';
+const choices=['营收','净利润','扣非净利润','现金流','主业复苏','未来预期','原因','其他'];
+const examples=['卖货的收入比上年高','企业盈利少了','剔除非经常性损益后利润增长','经营活动现金净流出','核心业务好转','明年还会继续吗','主要是提价带来的','市值很高'].flatMap((content,i)=>[{role:'user',content},{role:'assistant',content:choices[i]}]);
 self.onmessage=async ({data})=>{
  try{
    if(!Array.isArray(data)||data.length>8||data.some(x=>typeof x!=='string'||x.length>240))throw Error('输入无效');
@@ -18,11 +20,10 @@ self.onmessage=async ({data})=>{
    const labels=[];
    for(const sentence of data){
      self.postMessage({step:labels.length+1});
-     const response=await generator([{role:'system',content:system},{role:'user',content:'请判断“'+sentence+'”最符合哪个类别？'}],{max_new_tokens:12,do_sample:false});
+     const response=await generator([{role:'system',content:system},...examples,{role:'user',content:sentence}],{max_new_tokens:9,do_sample:false});
      const value=response[0].generated_text.at(-1).content.trim();
      self.postMessage({debug:value});
-     const match=value.match(/营业收入|净利润|扣非净利润|现金流|主业复苏|未来|原因|其他/);
-     const i=['营业收入','净利润','扣非净利润','现金流','主业复苏','未来','原因','其他'].indexOf(match?.[0]);
+     const i=choices.indexOf(value.replace(/[。！.]/g,''));
      labels.push(i<0?'other':tags[i]);
    }
    self.postMessage({labels});
