@@ -3,9 +3,7 @@
 let generator;
 const id='onnx-community/Qwen2.5-0.5B-Instruct';
 const tags=['sales','profit','adjusted','cash','recovery','durable','cause','other'];
-const system='请将用户提供的财报短句分类。只回答最贴切的一种类别名称，不解释。可选类别：营收、净利润、扣非净利润、现金流、主业复苏、未来预期、原因、其他。';
-const choices=['营收','净利润','扣非净利润','现金流','主业复苏','未来预期','原因','其他'];
-const examples=['卖货的收入比上年高','企业盈利少了','剔除非经常性损益后利润增长','经营活动现金净流出','核心业务好转','明年还会继续吗','主要是提价带来的','市值很高'].flatMap((content,i)=>[{role:'user',content},{role:'assistant',content:choices[i]}]);
+const system='将句子分类，输出正确选项字母。A 营业收入，B 净利润，C 扣非净利润，D 现金流，E 主业复苏，F 未来持续性，G 原因，H 其他。';
 self.onmessage=async ({data})=>{
  try{
    if(!Array.isArray(data)||data.length>8||data.some(x=>typeof x!=='string'||x.length>240))throw Error('输入无效');
@@ -20,9 +18,10 @@ self.onmessage=async ({data})=>{
    const labels=[];
    for(const sentence of data){
      self.postMessage({step:labels.length+1});
-     const response=await generator([{role:'system',content:system},...examples,{role:'user',content:sentence}],{max_new_tokens:9,do_sample:false});
-     const value=response[0].generated_text.at(-1).content.trim();
-     const i=choices.indexOf(value.replace(/[。！.]/g,''));
+     const prompt=system+'\n句子：卖货的收入比上年高\n答案：A\n句子：企业盈利少了\n答案：B\n句子：剔除一次性损益后利润增长\n答案：C\n句子：经营活动现金净流出\n答案：D\n句子：核心业务好转\n答案：E\n句子：明年还会继续吗\n答案：F\n句子：主要是提价带来的\n答案：G\n句子：市值很高\n答案：H\n句子：'+sentence+'\n答案：';
+     const response=await generator(prompt,{max_new_tokens:2,do_sample:false,return_full_text:false});
+     const value=response[0].generated_text.trim();
+     const i='ABCDEFGH'.indexOf(value[0]);
      labels.push(i<0?'other':tags[i]);
    }
    self.postMessage({labels});
